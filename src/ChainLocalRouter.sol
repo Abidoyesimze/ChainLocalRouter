@@ -25,8 +25,9 @@ contract ChainLocalRouter is IHooks {
     // ---- Hook permissions ----
     /// @notice Permission bits the hook address must contain to have `afterInitialize`, `beforeSwap`, and `afterSwap` called.
     /// @dev These bits must be present in the deployed hook address low bits; see Uniswap v4 `Hooks` library.
-    uint160 public constant REQUIRED_HOOK_PERMISSION_BITS =
-        uint160(uint160(Hooks.AFTER_INITIALIZE_FLAG) | uint160(Hooks.BEFORE_SWAP_FLAG) | uint160(Hooks.AFTER_SWAP_FLAG));
+    uint160 public constant REQUIRED_HOOK_PERMISSION_BITS = uint160(
+        uint160(Hooks.AFTER_INITIALIZE_FLAG) | uint160(Hooks.BEFORE_SWAP_FLAG) | uint160(Hooks.AFTER_SWAP_FLAG)
+    );
 
     // Execution mode identifiers used in events.
     uint8 public constant MODE_UNKNOWN = 0;
@@ -171,12 +172,12 @@ contract ChainLocalRouter is IHooks {
         return IHooks.afterInitialize.selector;
     }
 
-    function beforeAddLiquidity(
-        address,
-        PoolKey calldata,
-        ModifyLiquidityParams calldata,
-        bytes calldata
-    ) external pure override returns (bytes4) {
+    function beforeAddLiquidity(address, PoolKey calldata, ModifyLiquidityParams calldata, bytes calldata)
+        external
+        pure
+        override
+        returns (bytes4)
+    {
         return IHooks.beforeAddLiquidity.selector;
     }
 
@@ -191,12 +192,12 @@ contract ChainLocalRouter is IHooks {
         return (IHooks.afterAddLiquidity.selector, BalanceDelta.wrap(0));
     }
 
-    function beforeRemoveLiquidity(
-        address,
-        PoolKey calldata,
-        ModifyLiquidityParams calldata,
-        bytes calldata
-    ) external pure override returns (bytes4) {
+    function beforeRemoveLiquidity(address, PoolKey calldata, ModifyLiquidityParams calldata, bytes calldata)
+        external
+        pure
+        override
+        returns (bytes4)
+    {
         return IHooks.beforeRemoveLiquidity.selector;
     }
 
@@ -283,11 +284,21 @@ contract ChainLocalRouter is IHooks {
         return (IHooks.afterSwap.selector, 0);
     }
 
-    function beforeDonate(address, PoolKey calldata, uint256, uint256, bytes calldata) external pure override returns (bytes4) {
+    function beforeDonate(address, PoolKey calldata, uint256, uint256, bytes calldata)
+        external
+        pure
+        override
+        returns (bytes4)
+    {
         return IHooks.beforeDonate.selector;
     }
 
-    function afterDonate(address, PoolKey calldata, uint256, uint256, bytes calldata) external pure override returns (bytes4) {
+    function afterDonate(address, PoolKey calldata, uint256, uint256, bytes calldata)
+        external
+        pure
+        override
+        returns (bytes4)
+    {
         return IHooks.afterDonate.selector;
     }
 

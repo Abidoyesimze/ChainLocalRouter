@@ -83,13 +83,10 @@ contract ChainLocalRouterUnitTest is Test {
         vm.prank(POOL_MANAGER);
 
         PoolKey memory key = _dynamicKey();
-        SwapParams memory params = SwapParams({
-            zeroForOne: true,
-            amountSpecified: type(int256).min,
-            sqrtPriceLimitX96: 0
-        });
+        SwapParams memory params =
+            SwapParams({zeroForOne: true, amountSpecified: type(int256).min, sqrtPriceLimitX96: 0});
 
-        (bytes4 sel, , uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
+        (bytes4 sel,, uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
         assertEq(sel, IHooks.beforeSwap.selector);
         assertEq(feeOverride, 0);
     }
@@ -123,9 +120,7 @@ contract ChainLocalRouterUnitTest is Test {
     }
 
     function _decodeRoutingSuggestionSimpler() internal view returns (uint8 executionMode, uint8 recommendedMode) {
-        bytes32 routingTopic = keccak256(
-            "RoutingSuggestion(uint256,bytes32,uint256,uint8,uint8,uint256,uint64,uint24)"
-        );
+        bytes32 routingTopic = keccak256("RoutingSuggestion(uint256,bytes32,uint256,uint8,uint8,uint256,uint64,uint24)");
 
         Vm.Log[] memory entries = vm.getRecordedLogs();
         for (uint256 i = 0; i < entries.length; i++) {
@@ -156,7 +151,7 @@ contract ChainLocalRouterUnitTest is Test {
         SwapParams memory params = _swapExactIn(100 ether);
 
         vm.prank(POOL_MANAGER);
-        (, , uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
+        (,, uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
         uint24 expected = BASE_FEE_LOW | LPFeeLibrary.OVERRIDE_FEE_FLAG;
         assertEq(feeOverride, expected);
     }
@@ -169,7 +164,7 @@ contract ChainLocalRouterUnitTest is Test {
         SwapParams memory params = _swapExactIn(100 ether);
 
         vm.prank(POOL_MANAGER);
-        (, , uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
+        (,, uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
         uint24 expected = BASE_FEE_HIGH | LPFeeLibrary.OVERRIDE_FEE_FLAG;
         assertEq(feeOverride, expected);
     }
@@ -182,7 +177,7 @@ contract ChainLocalRouterUnitTest is Test {
         SwapParams memory params = _swapExactIn(100 ether);
 
         vm.prank(POOL_MANAGER);
-        (, , uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
+        (,, uint24 feeOverride) = hook.beforeSwap(address(this), key, params, "");
         uint24 expected = OPT_FEE_HIGH | LPFeeLibrary.OVERRIDE_FEE_FLAG;
         assertEq(feeOverride, expected);
     }
@@ -205,10 +200,7 @@ contract ChainLocalRouterUnitTest is Test {
         vm.prank(POOL_MANAGER);
         vm.expectRevert(
             abi.encodeWithSelector(
-                ChainLocalRouter.ArbitrumLargeSwapDelayNotSatisfied.selector,
-                uint64(t0),
-                uint64(t0) + ARB_DELAY,
-                t0
+                ChainLocalRouter.ArbitrumLargeSwapDelayNotSatisfied.selector, uint64(t0), uint64(t0) + ARB_DELAY, t0
             )
         );
         hook.beforeSwap(address(this), key, paramsLarge, "");

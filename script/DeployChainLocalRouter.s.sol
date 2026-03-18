@@ -82,11 +82,8 @@ contract DeployChainLocalRouter is Script {
 
         address hookAddrWithPerms;
         for (uint256 salt = 0; salt < MAX_SALT; salt++) {
-            address predicted = address(
-                uint160(
-                    uint256(keccak256(abi.encodePacked(bytes1(0xff), address(deployer), salt, codeHash)))
-                )
-            );
+            address predicted =
+                address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), address(deployer), salt, codeHash)))));
 
             uint160 predictedLowBits = uint160(predicted) & 0x3FFF; // lower 14 bits used by v4 hook validation
             bool okRequired = (predictedLowBits & REQUIRED_HOOK_LOW_BITS) == REQUIRED_HOOK_LOW_BITS;

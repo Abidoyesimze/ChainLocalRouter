@@ -59,7 +59,8 @@ contract ChainLocalRouterIntegrationTest is Deployers {
 
     bytes32 internal constant ROUTING_TOPIC =
         keccak256("RoutingSuggestion(uint256,bytes32,uint256,uint8,uint8,uint256,uint64,uint24)");
-    bytes32 internal constant SWAP_TOPIC = keccak256("Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)");
+    bytes32 internal constant SWAP_TOPIC =
+        keccak256("Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)");
 
     struct SwapObservation {
         uint24 swapFee;
@@ -105,13 +106,8 @@ contract ChainLocalRouterIntegrationTest is Deployers {
 
         bytes32 codeHash = keccak256(bytecode);
         for (uint256 salt = 0; salt < 100000; salt++) {
-            address predicted = address(
-                uint160(
-                    uint256(
-                        keccak256(abi.encodePacked(bytes1(0xff), address(deployer), salt, codeHash))
-                    )
-                )
-            );
+            address predicted =
+                address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), address(deployer), salt, codeHash)))));
             uint160 predictedLowBits = uint160(predicted) & uint160(0x3FFF); // lower 14 bits
             // Ensure required callback permissions are enabled.
             // Additionally, clear the "after add/remove liquidity returns delta" bits (0 and 1),
@@ -126,7 +122,9 @@ contract ChainLocalRouterIntegrationTest is Deployers {
         hookImpl = ChainLocalRouter(hookAddrWithPerms);
 
         // Initialize a dynamic-fee pool (key.fee == DYNAMIC_FEE_FLAG).
-        (dynamicKey,) = initPoolAndAddLiquidity(currency0, currency1, IHooks(hookAddrWithPerms), LPFeeLibrary.DYNAMIC_FEE_FLAG, SQRT_PRICE_1_1);
+        (dynamicKey,) = initPoolAndAddLiquidity(
+            currency0, currency1, IHooks(hookAddrWithPerms), LPFeeLibrary.DYNAMIC_FEE_FLAG, SQRT_PRICE_1_1
+        );
 
         (uint160 sqrtPriceX96,,,) = manager.getSlot0(dynamicKey.toId());
         assertEq(sqrtPriceX96, SQRT_PRICE_1_1);
@@ -141,7 +139,7 @@ contract ChainLocalRouterIntegrationTest is Deployers {
         Vm.Log[] memory logs = vm.getRecordedLogs();
         for (uint256 i = 0; i < logs.length; i++) {
             if (logs[i].topics[0] == SWAP_TOPIC) {
-                (, , , , , obs.swapFee) = abi.decode(logs[i].data, (int128, int128, uint160, uint128, int24, uint24));
+                (,,,,, obs.swapFee) = abi.decode(logs[i].data, (int128, int128, uint160, uint128, int24, uint24));
             }
             if (logs[i].topics[0] == ROUTING_TOPIC) {
                 (
@@ -212,19 +210,12 @@ contract ChainLocalRouterIntegrationTest is Deployers {
 
         // second large swap right away should revert
         bytes memory innerReason = abi.encodeWithSelector(
-            ChainLocalRouter.ArbitrumLargeSwapDelayNotSatisfied.selector,
-            uint64(t0),
-            uint64(t0) + ARB_DELAY,
-            t0
+            ChainLocalRouter.ArbitrumLargeSwapDelayNotSatisfied.selector, uint64(t0), uint64(t0) + ARB_DELAY, t0
         );
         bytes memory details = abi.encodePacked(Hooks.HookCallFailed.selector);
         vm.expectRevert(
             abi.encodeWithSelector(
-                CustomRevert.WrappedError.selector,
-                hookAddrWithPerms,
-                IHooks.beforeSwap.selector,
-                innerReason,
-                details
+                CustomRevert.WrappedError.selector, hookAddrWithPerms, IHooks.beforeSwap.selector, innerReason, details
             )
         );
 
