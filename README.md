@@ -1,67 +1,53 @@
-## Foundry
+# ChainLocalRouter
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+`ChainLocalRouter` is a Uniswap v4 hook that adapts swap execution to the chain it is deployed on.
+It does three main things:
 
-Foundry consists of:
+1. **Chain detection** via `block.chainid`.
+2. **Chain-specific swap policy**: Base (low fees on cheap blocks) overrides LP fee for dynamic-fee pools based on `block.basefee`; Arbitrum (MEV-resistant large swaps) enforces a time delay between *large* swaps; Optimism (fee response to calldata spikes) overrides LP fee for dynamic-fee pools based on `block.basefee`.
+3. **Routing suggestions in events**: emits `RoutingSuggestion` during `beforeSwap` so aggregators can route to the optimal chain for a given trade size.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## Key Notes (Uniswap v4 hook rules)
 
-## Documentation
+Uniswap v4 decides which callbacks to invoke based on the **low bits of the hook address**.
+For this contract, you must deploy it so the hook address includes these permissions:
 
-https://book.getfoundry.sh/
+- `afterInitialize`
+- `beforeSwap`
+- `afterSwap`
 
-## Usage
+In tests we deploy the hook using `CREATE2`. In production, you should also use a deterministic deployment approach that "mines" a valid hook address (or use an external miner).
 
-### Build
+## Dynamic Fee Pool Requirement
 
-```shell
-$ forge build
-```
+This hook’s fee overrides are designed for **dynamic-fee pools**:
 
-### Test
+- If `key.fee == LPFeeLibrary.DYNAMIC_FEE_FLAG (0x800000)`, the hook can override the LP fee in `beforeSwap`.
+- For non-dynamic pools, the hook does not meaningfully override fees (it still emits routing events and enforces Arbitrum delay).
+
+## Contract
+
+- `src/ChainLocalRouter.sol`
+
+## Testing
+
+Run everything:
 
 ```shell
 $ forge test
 ```
 
-### Format
+Test categories:
 
-```shell
-$ forge fmt
-```
+- Unit tests: `test/unit/ChainLocalRouter.unit.t.sol`
+- Fuzz/property tests: `test/fuzz/ChainLocalRouter.fuzz.t.sol`
+- Integration tests (Uniswap v4 pool + manager): `test/integration/ChainLocalRouter.integration.t.sol`
 
-### Gas Snapshots
+## Deploy (reference script)
 
-```shell
-$ forge snapshot
-```
+The repo includes `script/DeployChainLocalRouter.s.sol` that demonstrates how to deploy the hook via `CREATE2` to a mined hook-address.
 
-### Anvil
+See:
 
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
-# ChainLocalRouter
+- `docs/DEPLOYMENT.md`
+- `script/DeployChainLocalRouter.s.sol`
